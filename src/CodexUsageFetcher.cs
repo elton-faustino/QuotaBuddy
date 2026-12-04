@@ -24,7 +24,7 @@ public sealed class CodexUsageFetcher
         if (!string.IsNullOrWhiteSpace(home)) start.Environment["CODEX_HOME"] = home;
         using var process = new Process { StartInfo = start };
         try {
-            if (!process.Start()) throw new FetchException("Não foi possível iniciar a leitura do Codex.");
+            if (!process.Start()) throw new FetchException(Strings.T("Could not start the Codex reading.", "Não foi possível iniciar a leitura do Codex."));
             // Drain diagnostics without saving auth-bearing or unrelated output.
             var drain = DrainAsync(process.StandardError, ct);
             await SendAsync(process, new { id = 1, method = "initialize", @params = new { clientInfo = new { name = "quota_buddy", title = "QuotaBuddy", version = "1.3.0" } } }, ct);
@@ -40,8 +40,8 @@ public sealed class CodexUsageFetcher
             File.Move(temp, file, true);
             process.StandardInput.Close();
         }
-        catch (OperationCanceledException) { throw new FetchException("Codex demorou para responder. Mantendo a última leitura."); }
-        catch (System.ComponentModel.Win32Exception) { throw new FetchException("Codex não encontrado. Abra o aplicativo e tente novamente."); }
+        catch (OperationCanceledException) { throw new FetchException(Strings.T("Codex took too long to answer. Keeping the last reading.", "Codex demorou para responder. Mantendo a última leitura.")); }
+        catch (System.ComponentModel.Win32Exception) { throw new FetchException(Strings.T("Codex not found. Open the app and try again.", "Codex não encontrado. Abra o aplicativo e tente novamente.")); }
         catch (IOException) { throw new FetchException("Leitura do Codex interrompida. Tentando novamente em 5 min."); }
         finally {
             try { if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); } } catch { }
@@ -67,7 +67,7 @@ public sealed class CodexUsageFetcher
             using (doc) {
                 var root = doc.RootElement;
                 if (!root.TryGetProperty("id", out var value) || value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var actualId) || actualId != id) continue;
-                if (root.TryGetProperty("error", out _)) throw new FetchException("O Codex não retornou os limites. Confira o login com sua conta ChatGPT.");
+                if (root.TryGetProperty("error", out _)) throw new FetchException(Strings.T("Codex returned no limits. Check the sign-in with your ChatGPT account.", "O Codex não retornou os limites. Confira o login com sua conta ChatGPT."));
                 if (root.TryGetProperty("result", out var result)) return result.Clone();
                 throw new FetchException("Resposta de uso do Codex incompleta.");
             }
@@ -78,11 +78,11 @@ public sealed class CodexUsageFetcher
     {
         JsonElement bucket;
         if (root.TryGetProperty("rateLimitsByLimitId", out var map) && map.ValueKind == JsonValueKind.Object) {
-            if (!map.TryGetProperty("codex", out bucket)) throw new FetchException("Limites do Codex indisponíveis nesta conta.");
+            if (!map.TryGetProperty("codex", out bucket)) throw new FetchException(Strings.T("Codex limits are unavailable on this account.", "Limites do Codex indisponíveis nesta conta."));
         } else if (!root.TryGetProperty("rateLimits", out bucket) || bucket.ValueKind != JsonValueKind.Object) {
-            throw new FetchException("O Codex ainda não informou limites de uso.");
+            throw new FetchException(Strings.T("Codex has not reported usage limits yet.", "O Codex ainda não informou limites de uso."));
         }
-        if (bucket.ValueKind != JsonValueKind.Object) throw new FetchException("Limites do Codex indisponíveis nesta conta.");
+        if (bucket.ValueKind != JsonValueKind.Object) throw new FetchException(Strings.T("Codex limits are unavailable on this account.", "Limites do Codex indisponíveis nesta conta."));
         if (bucket.TryGetProperty("limitId", out var bucketId) && bucketId.ValueKind == JsonValueKind.String && bucketId.GetString() != "codex") throw new FetchException("A leitura recebida pertence a outro limite.");
         Limit? five = null, week = null;
         foreach (var name in new[] { "primary", "secondary" }) {
@@ -95,7 +95,7 @@ public sealed class CodexUsageFetcher
             if (duration == 10080) week = limit;
         }
         // Missing windows stay unavailable and replace any earlier cached window.
-        if (five == null && week == null) throw new FetchException("O Codex não informou janelas de 5 horas ou semana.");
+        if (five == null && week == null) throw new FetchException(Strings.T("Codex reported no 5-hour or weekly window.", "O Codex não informou janelas de 5 horas ou semana."));
         return new Snapshot(1, five, week, now, "codex-app-server");
     }
 

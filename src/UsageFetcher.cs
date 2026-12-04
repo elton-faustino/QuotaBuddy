@@ -23,7 +23,7 @@ public sealed class UsageFetcher
     private const string TokenUrl = "https://platform.claude.com/v1/oauth/token";
     private const string ClientId = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
     private const string OAuthBeta = "oauth-2025-04-20";
-    private const string LoginHint = "Rode `claude` no terminal e faça /login.";
+    private static string LoginHint => Strings.T("Run `claude` in a terminal and use /login.", "Rode `claude` no terminal e faça /login.");
     private static readonly string[] DesktopAppMarkers = { @"\AnthropicClaude\", @"\WindowsApps\", @"\AppData\Roaming\Claude\", @"\Packages\Claude_" };
     private static readonly HttpClient Http = CreateClient();
     private readonly string dataDir;
@@ -55,8 +55,8 @@ public sealed class UsageFetcher
             creds = reread.AccessToken != creds.AccessToken ? reread : await RefreshAsync(reread, ct).ConfigureAwait(false);
             (status, body) = await GetUsageAsync(creds.AccessToken, ct).ConfigureAwait(false);
         }
-        if (status == HttpStatusCode.TooManyRequests) throw new FetchException("Consulta limitada pela Anthropic. Mantendo a última leitura.", rateLimited: true);
-        if (status == HttpStatusCode.Unauthorized) throw new FetchException("Login do Claude Code recusado. " + LoginHint);
+        if (status == HttpStatusCode.TooManyRequests) throw new FetchException(Strings.T("Anthropic is rate limiting the request. Keeping the last reading.", "Consulta limitada pela Anthropic. Mantendo a última leitura."), rateLimited: true);
+        if (status == HttpStatusCode.Unauthorized) throw new FetchException(Strings.T("Claude Code sign-in refused. ", "Login do Claude Code recusado. ") + LoginHint);
         if (status != HttpStatusCode.OK) throw new FetchException($"Falha ao consultar o uso (HTTP {(int)status}).");
         var now = DateTimeOffset.UtcNow;
         var (five, week) = Parse(body, now);
@@ -67,24 +67,24 @@ public sealed class UsageFetcher
 
     private Credentials LoadCredentials()
     {
-        if (!File.Exists(credentialsFile)) throw new FetchException("Login do Claude Code não encontrado. " + LoginHint);
+        if (!File.Exists(credentialsFile)) throw new FetchException(Strings.T("Claude Code sign-in not found. ", "Login do Claude Code não encontrado. ") + LoginHint);
         try
         {
-            var oauth = ReadCredentialsRoot()["claudeAiOauth"] as JsonObject ?? throw new FetchException("Nenhum login Pro/Max no Claude Code. " + LoginHint);
+            var oauth = ReadCredentialsRoot()["claudeAiOauth"] as JsonObject ?? throw new FetchException(Strings.T("No Pro/Max sign-in in Claude Code. ", "Nenhum login Pro/Max no Claude Code. ") + LoginHint);
             var access = oauth["accessToken"]?.GetValue<string>();
             var refresh = oauth["refreshToken"]?.GetValue<string>();
-            if (string.IsNullOrWhiteSpace(access) || string.IsNullOrWhiteSpace(refresh)) throw new FetchException("Login do Claude Code incompleto. " + LoginHint);
+            if (string.IsNullOrWhiteSpace(access) || string.IsNullOrWhiteSpace(refresh)) throw new FetchException(Strings.T("Claude Code sign-in is incomplete. ", "Login do Claude Code incompleto. ") + LoginHint);
             var expires = oauth["expiresAt"] is JsonValue e && e.TryGetValue(out long ms) ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : DateTimeOffset.MinValue;
             var scopes = (oauth["scopes"] as JsonArray)?.Select(n => n is JsonValue v && v.TryGetValue(out string? s) ? s : null).OfType<string>().ToArray() ?? Array.Empty<string>();
             return new Credentials(access, refresh, expires, scopes);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
         {
-            throw new FetchException("Arquivo de login do Claude Code ilegível.");
+            throw new FetchException(Strings.T("Claude Code sign-in file is unreadable.", "Arquivo de login do Claude Code ilegível."));
         }
         catch (IOException)
         {
-            throw new FetchException("Não foi possível ler o login do Claude Code.", TimeSpan.FromMinutes(1));
+            throw new FetchException(Strings.T("Could not read the Claude Code sign-in.", "Não foi possível ler o login do Claude Code."), TimeSpan.FromMinutes(1));
         }
     }
 
@@ -111,10 +111,10 @@ public sealed class UsageFetcher
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            throw new FetchException("Sem conexão para renovar o login. Tentando de novo.", TimeSpan.FromMinutes(1));
+            throw new FetchException(Strings.T("No connection to refresh the sign-in. Trying again.", "Sem conexão para renovar o login. Tentando de novo."), TimeSpan.FromMinutes(1));
         }
-        if (status == HttpStatusCode.TooManyRequests || (int)status >= 500) throw new FetchException("Renovação do login indisponível agora. Tentando de novo.");
-        if (status != HttpStatusCode.OK) throw new FetchException("Não foi possível renovar o login. " + LoginHint);
+        if (status == HttpStatusCode.TooManyRequests || (int)status >= 500) throw new FetchException(Strings.T("Sign-in refresh is unavailable right now. Trying again.", "Renovação do login indisponível agora. Tentando de novo."));
+        if (status != HttpStatusCode.OK) throw new FetchException(Strings.T("Could not refresh the sign-in. ", "Não foi possível renovar o login. ") + LoginHint);
         string access;
         string refresh;
         long expiresIn;
@@ -138,7 +138,7 @@ public sealed class UsageFetcher
     private void SaveCredentials(string access, string refresh, DateTimeOffset expiresAt)
     {
         var root = ReadCredentialsRoot();
-        var oauth = root["claudeAiOauth"] as JsonObject ?? throw new FetchException("Login do Claude Code alterado durante a renovação.");
+        var oauth = root["claudeAiOauth"] as JsonObject ?? throw new FetchException(Strings.T("The Claude Code sign-in changed during the refresh.", "Login do Claude Code alterado durante a renovação."));
         oauth["accessToken"] = access;
         oauth["refreshToken"] = refresh;
         oauth["expiresAt"] = expiresAt.ToUnixTimeMilliseconds();
@@ -178,7 +178,7 @@ public sealed class UsageFetcher
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            throw new FetchException("Sem conexão com a Anthropic. Mantendo a última leitura.", TimeSpan.FromMinutes(1));
+            throw new FetchException(Strings.T("No connection to Anthropic. Keeping the last reading.", "Sem conexão com a Anthropic. Mantendo a última leitura."), TimeSpan.FromMinutes(1));
         }
     }
 
@@ -205,9 +205,9 @@ public sealed class UsageFetcher
         }
         catch (JsonException)
         {
-            throw new FetchException("Resposta de uso ilegível.");
+            throw new FetchException(Strings.T("The usage response is unreadable.", "Resposta de uso ilegível."));
         }
-        if (five == null && week == null) throw new FetchException("A resposta não trouxe limites de uso.");
+        if (five == null && week == null) throw new FetchException(Strings.T("The response carried no usage limits.", "A resposta não trouxe limites de uso."));
         return (five, week);
     }
 

@@ -20,7 +20,7 @@ public partial class App : Application
         if (!first) { Shutdown(); return; }
         DispatcherUnhandledException += (_, ev) => {
             File.WriteAllText(Path.Combine(data, "widget-error.log"), ev.Exception.ToString());
-            MessageBox.Show("Não foi possível abrir o widget. Consulte widget-error.log na pasta de dados.", "QuotaBuddy");
+            MessageBox.Show(Strings.T("Could not open the widget. Check widget-error.log in the data folder.", "Não foi possível abrir o widget. Consulte widget-error.log na pasta de dados."), "QuotaBuddy");
             ev.Handled = true; Shutdown(1);
         };
         MainWindow = new MainWindow(data);

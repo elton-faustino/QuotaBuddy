@@ -4,33 +4,33 @@
     <Border x:Name="Card" Background="#242320" BorderBrush="#484039" BorderThickness="1" CornerRadius="22">
       <Grid Margin="18,12,18,14">
         <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <Grid x:Name="Header" Background="Transparent" MouseLeftButtonDown="DragHeader" ToolTip="Arraste para mover • botão direito para opções">
+        <Grid x:Name="Header" Background="Transparent" MouseLeftButtonDown="DragHeader" ToolTip="Drag to move • right-click for options">
           <StackPanel Margin="78,15,0,0" VerticalAlignment="Top">
             <TextBlock Text="QUOTABUDDY" FontSize="10" FontWeight="SemiBold" Foreground="#C8A18A"/>
-            <TextBlock x:Name="Greeting" Text="Pronto para acompanhar" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"/>
+            <TextBlock x:Name="Greeting" Text="Connecting your balances" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"/>
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-7,-10,0">
-            <Button x:Name="PinButton" Content="●" Width="25" Height="23" FontSize="10" Click="TogglePin" ToolTip="Sempre visível: ativado" AutomationProperties.Name="Alternar sempre visível" Foreground="#DA9775"/>
-            <Button Content="−" Width="25" Height="23" Click="CollapseWidget" ToolTip="Recolher para o canarinho" AutomationProperties.Name="Recolher"/>
-            <Button Content="×" Width="25" Height="23" Click="CloseWidget" ToolTip="Fechar widget" AutomationProperties.Name="Fechar"/>
+            <Button x:Name="PinButton" Content="●" Width="25" Height="23" FontSize="10" Click="TogglePin" ToolTip="Always on top: on" AutomationProperties.Name="Toggle always on top" Foreground="#DA9775"/>
+            <Button x:Name="CollapseButton" Content="−" Width="25" Height="23" Click="CollapseWidget" ToolTip="Collapse to the canary" AutomationProperties.Name="Collapse"/>
+            <Button x:Name="CloseButton" Content="×" Width="25" Height="23" Click="CloseWidget" ToolTip="Close widget" AutomationProperties.Name="Close"/>
           </StackPanel>
         </Grid>
         <StackPanel x:Name="Details" Grid.Row="1">
           <local:UsageSection x:Name="ClaudeSection" Title="Claude" Accent="#DE9B76"/>
           <local:UsageSection x:Name="CodexSection" Title="ChatGPT · Codex" Accent="#88C7AF"/>
           <local:UsageSection x:Name="CombinedSection" Title="Combinado" Accent="#B7A5E8"/>
-          <StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Ellipse x:Name="StatusDot" Width="5" Height="5" Fill="#B3A393" Margin="0,0,6,0"/><TextBlock x:Name="Freshness" Text="Atualização a cada 5 min" FontSize="10" Foreground="#C1B5A8"/></StackPanel>
-          <TextBlock x:Name="Hint" Text="Saldo disponível das suas assinaturas." FontSize="10" Foreground="#A49B8F" Margin="0,5,0,0" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Margin="0,6,0,0"><Ellipse x:Name="StatusDot" Width="5" Height="5" Fill="#B3A393" Margin="0,0,6,0"/><TextBlock x:Name="Freshness" Text="Automatic refresh • every 5 min" FontSize="10" Foreground="#C1B5A8"/></StackPanel>
+          <TextBlock x:Name="Hint" Text="Available balance on your subscriptions." FontSize="10" Foreground="#A49B8F" Margin="0,5,0,0" TextWrapping="Wrap"/>
         </StackPanel>
       </Grid>
     </Border>
-    <Border x:Name="CompactBase" Background="#242320" BorderBrush="#484039" BorderThickness="1" CornerRadius="24" Visibility="Collapsed" MouseLeftButtonDown="DragCompact" ToolTip="Clique para abrir • arraste para mover • botão direito para opções">
+    <Border x:Name="CompactBase" Background="#242320" BorderBrush="#484039" BorderThickness="1" CornerRadius="24" Visibility="Collapsed" MouseLeftButtonDown="DragCompact" ToolTip="Click to open • drag to move • right-click for options">
       <Grid VerticalAlignment="Bottom" Margin="12,0,12,13">
         <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="18"/><RowDefinition Height="23"/><RowDefinition Height="23"/><RowDefinition Height="25"/></Grid.RowDefinitions>
-        <TextBlock Text="Disponível" FontSize="9" Foreground="#BBAE9E"/>
+        <TextBlock x:Name="CompactAvailable" Text="Available" FontSize="9" Foreground="#BBAE9E"/>
         <TextBlock Grid.Column="1" Text="5h" FontSize="9" Foreground="#BBAE9E" HorizontalAlignment="Right"/>
-        <TextBlock Grid.Column="2" Text="Semana" FontSize="9" Foreground="#BBAE9E" HorizontalAlignment="Right"/>
+        <TextBlock x:Name="CompactWeekLabel" Grid.Column="2" Text="Week" FontSize="9" Foreground="#BBAE9E" HorizontalAlignment="Right"/>
         <TextBlock Grid.Row="1" Text="Claude" FontSize="11" Foreground="#DE9B76"/>
         <TextBlock x:Name="CompactClaudeFive" Grid.Row="1" Grid.Column="1" Text="—" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
         <TextBlock x:Name="CompactClaudeWeek" Grid.Row="1" Grid.Column="2" Text="—" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
@@ -38,12 +38,12 @@
         <TextBlock x:Name="CompactCodexFive" Grid.Row="2" Grid.Column="1" Text="—" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
         <TextBlock x:Name="CompactCodexWeek" Grid.Row="2" Grid.Column="2" Text="—" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
         <Border Grid.Row="3" Grid.ColumnSpan="3" BorderBrush="#484039" BorderThickness="0,1,0,0"/>
-        <TextBlock Grid.Row="3" Text="Média" FontSize="11" Foreground="#B7A5E8" Margin="0,5,0,0"/>
+        <TextBlock x:Name="CompactAverageLabel" Grid.Row="3" Text="Average" FontSize="11" Foreground="#B7A5E8" Margin="0,5,0,0"/>
         <TextBlock x:Name="CompactCombinedFive" Grid.Row="3" Grid.Column="1" Text="—" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,5,0,0"/>
         <TextBlock x:Name="CompactCombinedWeek" Grid.Row="3" Grid.Column="2" Text="—" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,5,0,0"/>
       </Grid>
     </Border>
-    <Viewbox x:Name="Robot" Width="72" Height="76" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,9,0,0" MouseLeftButtonDown="RobotClick" Cursor="Hand" ToolTip="Seu companheiro de uso • clique duas vezes para recolher">
+    <Viewbox x:Name="Robot" Width="72" Height="76" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,9,0,0" MouseLeftButtonDown="RobotClick" Cursor="Hand" ToolTip="Your usage companion • double-click to collapse">
       <Canvas Width="100" Height="106">
         <Ellipse Width="50" Height="7" Fill="#171614" Canvas.Left="25" Canvas.Top="95"/>
         <Rectangle Width="3.5" Height="10" RadiusX="1.75" RadiusY="1.75" Fill="#D97757" Canvas.Left="41" Canvas.Top="83"/>
