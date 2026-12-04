@@ -55,7 +55,11 @@ Position, compact state, always on top, opacity and language are saved when the 
 
 <img src="docs/context-menu.png" width="400" alt="The context menu with the Language submenu open">
 
-Refresh now asks both services immediately. Open / collapse does the same as the minus button. Always on top keeps the widget above other windows. The opacity slider runs from 20% to 100% and applies to both the panel and the compact view. Start with Windows adds or removes the registry entry under `Software\Microsoft\Windows\CurrentVersion\Run`. The last group opens the Claude usage page, the Codex usage page, or the data folder, and closes the widget.
+Refresh now asks both services immediately. Open / collapse does the same as the minus button. Always on top keeps the widget above other windows. The opacity slider runs from 20% to 100% and applies to both the panel and the compact view, so you can keep the widget readable over whatever is behind it.
+
+<img src="docs/opacity.gif" width="640" alt="The opacity slider taking the widget from 100% down to 35% and back">
+
+The level is saved with the rest of the preferences. Start with Windows adds or removes the registry entry under `Software\Microsoft\Windows\CurrentVersion\Run`. The last group opens the Claude usage page, the Codex usage page, or the data folder, and closes the widget.
 
 ## Language
 
