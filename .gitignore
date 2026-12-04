@@ -1,0 +1,11 @@
+# Compiled .NET files
+**/bin/
+**/obj/
+.vs/
+*.user
+
+# Machine-specific installation paths
+location.json
+
+# Backups locais
+*.bak

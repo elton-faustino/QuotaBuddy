@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/Models.cs" Link="Models.cs"/>
+    <Compile Include="../src/UsageMath.cs" Link="UsageMath.cs"/>
+    <Compile Include="../src/CodexUsageFetcher.cs" Link="CodexUsageFetcher.cs"/>
+    <Compile Include="../src/UsageFetcher.cs" Link="UsageFetcher.cs"/>
+  </ItemGroup>
+</Project>
