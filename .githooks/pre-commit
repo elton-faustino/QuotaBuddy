@@ -1,0 +1,8 @@
+#!/bin/sh
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "main" ] && [ "$ALLOW_MAIN" != "1" ]; then
+  echo "main is merge-only: open a pull request."
+  echo "  git switch -c <branch>"
+  echo "Set ALLOW_MAIN=1 to override."
+  exit 1
+fi
