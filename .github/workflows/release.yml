@@ -50,5 +50,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $prerelease = if ("${{ github.ref_name }}" -match '-') { "--prerelease" } else { "" }
-          gh release create "${{ github.ref_name }}" "$env:PACKAGE" --title "QuotaBuddy $env:VERSION" --generate-notes $prerelease
+          $arguments = @("release", "create", "${{ github.ref_name }}", "$env:PACKAGE", "--title", "QuotaBuddy $env:VERSION", "--generate-notes")
+          if ("${{ github.ref_name }}" -match '-') { $arguments += "--prerelease" }
+          gh @arguments
