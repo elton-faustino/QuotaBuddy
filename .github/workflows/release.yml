@@ -56,6 +56,8 @@ jobs:
           gh release view $tag 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag "$env:PACKAGE" "$env:EXECUTABLE" --clobber
+            gh api "repos/${{ github.repository }}/releases/generate-notes" -f tag_name=$tag --jq ".body" | Out-File -FilePath notes.md -Encoding utf8
+            gh release edit $tag --title "QuotaBuddy $env:VERSION" --notes-file notes.md
           } else {
             $arguments = @("release", "create", $tag, "$env:PACKAGE", "$env:EXECUTABLE", "--title", "QuotaBuddy $env:VERSION", "--generate-notes")
             if ($tag -match '-') { $arguments += "--prerelease" }
