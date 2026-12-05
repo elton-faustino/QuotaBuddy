@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>QuotaBuddy</AssemblyName>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Title>QuotaBuddy</Title>
     <Product>QuotaBuddy</Product>
     <Description>A Windows desktop companion for tracking Claude and Codex usage limits.</Description>

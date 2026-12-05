@@ -131,6 +131,19 @@ dotnet run --project .\tests\Checks.csproj
 
 They call no external service unless you pass `--live-codex` with an output folder.
 
+## Releases
+
+Versions follow SemVer and the tag carries a `v` prefix. The tag must match `<Version>` in `src/QuotaBuddy.csproj`, and the release workflow refuses to run when the two disagree.
+
+```powershell
+git tag -a v1.4.0 -m "QuotaBuddy 1.4.0"
+git push origin v1.4.0
+```
+
+Pushing the tag runs the checks on a Windows runner, publishes the widget, packages `QuotaBuddy-<version>-win-x64.zip` with the executable, the icon, the scripts and both manuals, and creates the GitHub release with generated notes. A tag with a suffix such as `v1.5.0-beta1` is marked as a prerelease.
+
+Every push to `main` also builds the project and runs the checks.
+
 ## Troubleshooting
 
 | What you see | What to do |

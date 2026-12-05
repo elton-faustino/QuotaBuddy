@@ -1,0 +1,54 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Check the tag against the project version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}" -replace '^v', ''
+          $xml = [xml](Get-Content .\src\QuotaBuddy.csproj)
+          $version = ($xml.Project.PropertyGroup | Where-Object { $_.Version }).Version
+          if ($tag -ne $version) { throw "Tag $tag does not match version $version in QuotaBuddy.csproj" }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Run the checks
+        run: dotnet run --project .\tests\Checks.csproj
+
+      - name: Publish the widget
+        run: dotnet publish .\src\QuotaBuddy.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o .\bin
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "QuotaBuddy-$env:VERSION-win-x64"
+          New-Item -ItemType Directory -Path "stage\$name\bin", "stage\$name\assets" -Force | Out-Null
+          Copy-Item .\bin\QuotaBuddy.exe "stage\$name\bin\"
+          Copy-Item .\assets\QuotaBuddy.ico "stage\$name\assets\"
+          Copy-Item .\Instalar.ps1, .\Desconectar.ps1, .\capture.cjs, .\integrate.cjs, .\global.json, .\README.md, .\LEIA-ME.md "stage\$name\"
+          Compress-Archive -Path "stage\$name\*" -DestinationPath "$name.zip" -Force
+          "PACKAGE=$name.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Create the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $prerelease = if ("${{ github.ref_name }}" -match '-') { "--prerelease" } else { "" }
+          gh release create "${{ github.ref_name }}" "$env:PACKAGE" --title "QuotaBuddy $env:VERSION" --generate-notes $prerelease
