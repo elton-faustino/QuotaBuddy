@@ -131,6 +131,23 @@ dotnet run --project .\tests\Checks.csproj
 
 They call no external service unless you pass `--live-codex` with an output folder.
 
+## Branching
+
+`main` is merge-only. Work happens on a branch and lands through a pull request, with the CI build and the checks green.
+
+```powershell
+git switch -c feature-name
+git push -u origin feature-name
+```
+
+A ruleset on the repository enforces this on the server. The hooks in `.githooks` catch the mistake earlier, on your own machine, and every clone turns them on once:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+They refuse a commit on `main` and a push to `main`. `ALLOW_MAIN=1` in front of the command gets past them when you really mean it.
+
 ## Releases
 
 Versions follow SemVer and the tag carries a `v` prefix. The tag must match `<Version>` in `src/QuotaBuddy.csproj`, and the release workflow refuses to run when the two disagree.
