@@ -140,7 +140,9 @@ git tag -a v1.4.0 -m "QuotaBuddy 1.4.0"
 git push origin v1.4.0
 ```
 
-Pushing the tag runs the checks on a Windows runner, publishes the widget, packages `QuotaBuddy-<version>-win-x64.zip` with the executable, the icon, the scripts and both manuals, and creates the GitHub release with generated notes. A tag with a suffix such as `v1.5.0-beta1` is marked as a prerelease.
+Pushing the tag runs the checks on a Windows runner, publishes the widget and creates the GitHub release with generated notes. Two assets are attached: `QuotaBuddy-<version>-win-x64.zip`, which carries the executable, the icon, the scripts and both manuals, and `QuotaBuddy-<version>.exe` on its own for anyone who only wants to run the widget. A tag with a suffix such as `v1.5.0-beta1` is marked as a prerelease. When the release already exists, the workflow uploads the assets over it instead of failing.
+
+Commit messages, branch names and release notes are written in English.
 
 Every push to `main` also builds the project and runs the checks.
 

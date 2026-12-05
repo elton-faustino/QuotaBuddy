@@ -43,13 +43,21 @@ jobs:
           Copy-Item .\assets\QuotaBuddy.ico "stage\$name\assets\"
           Copy-Item .\Instalar.ps1, .\Desconectar.ps1, .\capture.cjs, .\integrate.cjs, .\global.json, .\README.md, .\LEIA-ME.md "stage\$name\"
           Compress-Archive -Path "stage\$name\*" -DestinationPath "$name.zip" -Force
+          Copy-Item .\bin\QuotaBuddy.exe "QuotaBuddy-$env:VERSION.exe"
           "PACKAGE=$name.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EXECUTABLE=QuotaBuddy-$env:VERSION.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Create the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $arguments = @("release", "create", "${{ github.ref_name }}", "$env:PACKAGE", "--title", "QuotaBuddy $env:VERSION", "--generate-notes")
-          if ("${{ github.ref_name }}" -match '-') { $arguments += "--prerelease" }
-          gh @arguments
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag "$env:PACKAGE" "$env:EXECUTABLE" --clobber
+          } else {
+            $arguments = @("release", "create", $tag, "$env:PACKAGE", "$env:EXECUTABLE", "--title", "QuotaBuddy $env:VERSION", "--generate-notes")
+            if ($tag -match '-') { $arguments += "--prerelease" }
+            gh @arguments
+          }
