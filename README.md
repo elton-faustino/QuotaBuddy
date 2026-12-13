@@ -150,14 +150,20 @@ They refuse a commit on `main` and a push to `main`. `ALLOW_MAIN=1` in front of 
 
 ## Releases
 
-Versions follow SemVer and the tag carries a `v` prefix. The tag must match `<Version>` in `src/QuotaBuddy.csproj`, and the release workflow refuses to run when the two disagree.
+Every merge into `main` that touches the code, the tests, the assets, the scripts or the release workflow publishes a release on its own. Changes to the manuals alone do not. Versions follow SemVer and the tag carries a `v` prefix.
+
+The workflow takes the newest `vX.Y.Z` tag and raises the patch number, so the merge after `v1.4.0` becomes `v1.4.1`. `<Version>` in `src/QuotaBuddy.csproj` is the floor: to start a new minor or major line, raise it in the pull request, and the merge publishes exactly that version, `1.5.0` for example. The executable is built with the version of its tag. Running the workflow again on a commit that already has a tag republishes that tag instead of creating a new one.
+
+A tag pushed by hand still works, which is the way to publish a prerelease:
 
 ```powershell
-git tag -a v1.4.0 -m "QuotaBuddy 1.4.0"
-git push origin v1.4.0
+git tag -a v1.5.0-beta1 -m "QuotaBuddy 1.5.0-beta1"
+git push origin v1.5.0-beta1
 ```
 
-Pushing the tag runs the checks on a Windows runner, publishes the widget and creates the GitHub release with generated notes. Two assets are attached: `QuotaBuddy-<version>-win-x64.zip`, which carries the executable, the icon, the scripts and both manuals, and `QuotaBuddy-<version>.exe` on its own for anyone who only wants to run the widget. A tag with a suffix such as `v1.5.0-beta1` is marked as a prerelease. When the release already exists, the workflow uploads the assets over it and regenerates the notes instead of failing, so moving a tag refreshes the release in place.
+A tag older than `<Version>` is refused. A tag with a suffix such as `-beta1` is marked as a prerelease.
+
+Each release runs the checks on a Windows runner, publishes the widget and attaches two assets with generated notes: `QuotaBuddy-<version>-win-x64.zip`, which carries the executable, the icon, the scripts and both manuals, and `QuotaBuddy-<version>.exe` on its own for anyone who only wants to run the widget. When the release already exists, the workflow uploads the assets over it and regenerates the notes instead of failing. Releases run one at a time, so two quick merges get consecutive versions.
 
 Commit messages, branch names and release notes are written in English.
 
