@@ -14,7 +14,7 @@ public sealed class CodexUsageFetcher
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(TimeSpan.FromSeconds(30));
         var ct = deadline.Token;
-        var (executable, home) = FindCodex();
+        var (executable, home) = await Task.Run(FindCodex, ct);
         var start = new ProcessStartInfo(executable) {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -42,7 +42,7 @@ public sealed class CodexUsageFetcher
         }
         catch (OperationCanceledException) { throw new FetchException(Strings.T("Codex took too long to answer. Keeping the last reading.", "Codex demorou para responder. Mantendo a última leitura.")); }
         catch (System.ComponentModel.Win32Exception) { throw new FetchException(Strings.T("Codex not found. Open the app and try again.", "Codex não encontrado. Abra o aplicativo e tente novamente.")); }
-        catch (IOException) { throw new FetchException("Leitura do Codex interrompida. Tentando novamente em 5 min."); }
+        catch (IOException) { throw new FetchException(Strings.T("The Codex reading was interrupted. Trying again in 5 min.", "Leitura do Codex interrompida. Tentando novamente em 5 min.")); }
         finally {
             try { if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); } } catch { }
         }
@@ -61,7 +61,7 @@ public sealed class CodexUsageFetcher
     {
         while (true) {
             var line = await p.StandardOutput.ReadLineAsync(ct);
-            if (line == null) throw new FetchException("O Codex encerrou a leitura. Abra o Codex e confira seu login.");
+            if (line == null) throw new FetchException(Strings.T("Codex ended the reading. Open Codex and check your sign-in.", "O Codex encerrou a leitura. Abra o Codex e confira seu login."));
             JsonDocument doc;
             try { doc = JsonDocument.Parse(line); } catch (JsonException) { continue; }
             using (doc) {
@@ -69,7 +69,7 @@ public sealed class CodexUsageFetcher
                 if (!root.TryGetProperty("id", out var value) || value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var actualId) || actualId != id) continue;
                 if (root.TryGetProperty("error", out _)) throw new FetchException(Strings.T("Codex returned no limits. Check the sign-in with your ChatGPT account.", "O Codex não retornou os limites. Confira o login com sua conta ChatGPT."));
                 if (root.TryGetProperty("result", out var result)) return result.Clone();
-                throw new FetchException("Resposta de uso do Codex incompleta.");
+                throw new FetchException(Strings.T("The Codex usage response is incomplete.", "Resposta de uso do Codex incompleta."));
             }
         }
     }
@@ -83,7 +83,7 @@ public sealed class CodexUsageFetcher
             throw new FetchException(Strings.T("Codex has not reported usage limits yet.", "O Codex ainda não informou limites de uso."));
         }
         if (bucket.ValueKind != JsonValueKind.Object) throw new FetchException(Strings.T("Codex limits are unavailable on this account.", "Limites do Codex indisponíveis nesta conta."));
-        if (bucket.TryGetProperty("limitId", out var bucketId) && bucketId.ValueKind == JsonValueKind.String && bucketId.GetString() != "codex") throw new FetchException("A leitura recebida pertence a outro limite.");
+        if (bucket.TryGetProperty("limitId", out var bucketId) && bucketId.ValueKind == JsonValueKind.String && bucketId.GetString() != "codex") throw new FetchException(Strings.T("The reading belongs to another limit.", "A leitura recebida pertence a outro limite."));
         Limit? five = null, week = null;
         foreach (var name in new[] { "primary", "secondary" }) {
             if (!bucket.TryGetProperty(name, out var w) || w.ValueKind != JsonValueKind.Object) continue;
@@ -117,6 +117,29 @@ public sealed class CodexUsageFetcher
             var candidate = Directory.GetDirectories(versions).OrderByDescending(Directory.GetLastWriteTimeUtc).Select(d => Path.Combine(d, "codex.exe")).FirstOrDefault(File.Exists);
             if (candidate != null) return (candidate, home);
         }
-        throw new FetchException("Instale ou abra o Codex para conectar o saldo do ChatGPT.");
+        var packaged = FindPackagedCodex();
+        if (packaged != null) return (packaged, home);
+        throw new FetchException(Strings.T("Install or open Codex to connect the ChatGPT balance.", "Instale ou abra o Codex para conectar o saldo do ChatGPT."));
+    }
+
+    private static string? packagedCodex;
+
+    private static string? FindPackagedCodex()
+    {
+        if (packagedCodex != null && File.Exists(packagedCodex)) return packagedCodex;
+        packagedCodex = null;
+        var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+        foreach (var arg in new[] { "-NoProfile", "-NonInteractive", "-Command", "Get-AppxPackage -Name OpenAI.Codex | Sort-Object { [version]$_.Version } -Descending | ForEach-Object { $_.InstallLocation }" }) start.ArgumentList.Add(arg);
+        try {
+            using var process = Process.Start(start);
+            if (process == null) return null;
+            var output = process.StandardOutput.ReadToEnd();
+            if (!process.WaitForExit(15000)) { try { process.Kill(); } catch { } return null; }
+            foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+                var candidate = Path.Combine(line, "app", "resources", "codex.exe");
+                if (File.Exists(candidate)) return packagedCodex = candidate;
+            }
+        } catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { }
+        return null;
     }
 }

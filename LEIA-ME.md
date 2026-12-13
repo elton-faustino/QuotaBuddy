@@ -35,7 +35,7 @@ O widget consulta a interface oficial `codex app-server` → `account/rateLimits
 
 Abra o Codex e faça login com a conta ChatGPT se a seção indicar que a conexão está indisponível. Uma chave de API não representa a cota da assinatura. Janelas não informadas pela conta ficam indisponíveis no painel.
 
-O caminho do executável e a pasta de configuração do Codex são registrados em `location.json` na instalação. Se o Codex mudar de localização, execute o instalador novamente. O widget também tenta encontrar o executável no PATH e na pasta local do aplicativo.
+O caminho do executável e a pasta de configuração do Codex são registrados em `location.json` na instalação. Se o Codex mudar de localização, execute o instalador novamente. O widget também procura o executável no PATH, na pasta local do aplicativo e dentro do pacote da Microsoft Store do app Codex (`app\resources\codex.exe`), que ele reencontra depois de cada atualização do Codex.
 
 Referência: [Codex App Server — limites da conta](https://learn.chatgpt.com/docs/app-server#6-rate-limits-chatgpt).
 

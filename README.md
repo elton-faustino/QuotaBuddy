@@ -93,7 +93,7 @@ The widget calls the official `codex app-server` interface, method `account/rate
 
 If the section says the connection is unavailable, open Codex and sign in with your ChatGPT account. Windows that the account does not report stay unavailable in the panel.
 
-The Codex executable path and configuration folder are recorded in `location.json` during installation. Run the installer again if Codex moves. The widget also looks for the executable on the PATH and in the local application folder.
+The Codex executable path and configuration folder are recorded in `location.json` during installation. Run the installer again if Codex moves. The widget also looks for the executable on the PATH, in the local application folder, and inside the Microsoft Store package of the Codex app (`app\resources\codex.exe`), which it finds again after every Codex update.
 
 Reference: [Codex App Server rate limits](https://learn.chatgpt.com/docs/app-server#6-rate-limits-chatgpt).
 

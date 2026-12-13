@@ -57,7 +57,7 @@ public sealed class UsageFetcher
         }
         if (status == HttpStatusCode.TooManyRequests) throw new FetchException(Strings.T("Anthropic is rate limiting the request. Keeping the last reading.", "Consulta limitada pela Anthropic. Mantendo a última leitura."), rateLimited: true);
         if (status == HttpStatusCode.Unauthorized) throw new FetchException(Strings.T("Claude Code sign-in refused. ", "Login do Claude Code recusado. ") + LoginHint);
-        if (status != HttpStatusCode.OK) throw new FetchException($"Falha ao consultar o uso (HTTP {(int)status}).");
+        if (status != HttpStatusCode.OK) throw new FetchException(Strings.T($"Could not read usage (HTTP {(int)status}).", $"Falha ao consultar o uso (HTTP {(int)status})."));
         var now = DateTimeOffset.UtcNow;
         var (five, week) = Parse(body, now);
         await SaveAsync(five, week, now).ConfigureAwait(false);
@@ -97,7 +97,7 @@ public sealed class UsageFetcher
 
     private async Task<Credentials> RefreshAsync(Credentials creds, CancellationToken ct)
     {
-        if (ClaudeCodeRunning()) throw new FetchException("Claude Code aberto: aguardando ele renovar o login.", TimeSpan.FromMinutes(1));
+        if (ClaudeCodeRunning()) throw new FetchException(Strings.T("Claude Code is open: waiting for it to refresh the sign-in.", "Claude Code aberto: aguardando ele renovar o login."), TimeSpan.FromMinutes(1));
         var payload = new Dictionary<string, string> { ["grant_type"] = "refresh_token", ["refresh_token"] = creds.RefreshToken, ["client_id"] = ClientId };
         if (creds.Scopes.Length > 0) payload["scope"] = string.Join(" ", creds.Scopes);
         using var request = new HttpRequestMessage(HttpMethod.Post, TokenUrl) { Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json") };
@@ -128,7 +128,7 @@ public sealed class UsageFetcher
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            throw new FetchException("Resposta inesperada ao renovar o login.");
+            throw new FetchException(Strings.T("Unexpected response while refreshing the sign-in.", "Resposta inesperada ao renovar o login."));
         }
         var expiresAt = DateTimeOffset.UtcNow.AddSeconds(expiresIn);
         SaveCredentials(access, refresh, expiresAt);
@@ -238,7 +238,7 @@ public sealed class UsageFetcher
                 await Task.Delay(20).ConfigureAwait(false);
             }
         }
-        if (lockStream == null) throw new FetchException("Arquivo de uso ocupado. Tentando de novo.", TimeSpan.FromMinutes(1));
+        if (lockStream == null) throw new FetchException(Strings.T("The usage file is busy. Trying again.", "Arquivo de uso ocupado. Tentando de novo."), TimeSpan.FromMinutes(1));
         try
         {
             JsonObject root;
